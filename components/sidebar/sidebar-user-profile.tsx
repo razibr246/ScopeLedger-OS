@@ -51,9 +51,9 @@ export function SidebarUserProfile({ userProfile, isLoading = false }: SidebarUs
 
   // Get primary role name
   const getPrimaryRole = () => {
-    if (!userProfile?.user_roles?.length) return 'No Role';
+    if (!userProfile?.user_roles?.length) return 'Workspace Member';
     const role = userProfile.user_roles[0]?.roles;
-    return role?.name || 'No Role';
+    return role?.name || 'Workspace Member';
   };
 
   const handleSignOut = async () => {
