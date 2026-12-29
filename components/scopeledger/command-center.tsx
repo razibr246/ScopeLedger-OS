@@ -43,6 +43,7 @@ import {
 import { CommandPalette } from './command-palette';
 import { FeeSavingsChart } from './savings-chart';
 import { NotificationBell, type ActivityNotification } from './notification-bell';
+import { useAuth } from '@/lib/hooks/useAuth';
 
 const ESTIMATES_STORAGE_KEY = 'scopeledger.estimates.v1';
 
@@ -68,6 +69,7 @@ const INITIAL_NOTIFICATIONS: ActivityNotification[] = [
 type ActiveTab = 'overview' | 'verification' | 'estimates' | 'scope-guard' | 'erq';
 
 export function ScopeLedgerCommandCenter() {
+  const { user, userProfile } = useAuth();
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   const [locale, setLocale] = useState<Locale>('en');
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -198,6 +200,14 @@ export function ScopeLedgerCommandCenter() {
   ];
 
   const isBangla = locale === 'bn';
+  const profileName =
+    (userProfile as { name?: string } | null)?.name || user?.email?.split('@')[0] || '';
+  const profileInitials = profileName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() ?? '')
+    .join('') || 'U';
 
   return (
     <div
@@ -315,13 +325,37 @@ export function ScopeLedgerCommandCenter() {
               )}
             </button>
 
-            <Link
-              href={`/accounts/${DEFAULT_DEMO_ACCOUNT_ID}/estimates`}
-              className="sl-focus sl-btn-gloss hidden px-3.5 py-1.5 text-xs md:inline-flex"
-            >
-              <span>{t.openFullEstimates}</span>
-              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </Link>
+            {user ? (
+              <Link
+                href="/profile"
+                title={profileName ? `${profileName} — View Profile` : 'View Profile'}
+                className="sl-focus inline-flex items-center gap-2 rounded-full border py-1 pl-1 pr-3 text-xs font-semibold transition-opacity hover:opacity-90"
+                style={{
+                  backgroundColor: 'var(--sl-surface)',
+                  borderColor: 'var(--sl-border-strong)',
+                  color: 'var(--sl-text)',
+                }}
+              >
+                <span
+                  className="flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-bold text-white"
+                  style={{ background: 'var(--sl-grad-btn)' }}
+                  aria-hidden="true"
+                >
+                  {profileInitials}
+                </span>
+                <span className="hidden max-w-[110px] truncate sm:inline">
+                  {profileName || (isBangla ? 'প্রোফাইল' : 'Profile')}
+                </span>
+              </Link>
+            ) : (
+              <Link
+                href="/login"
+                className="sl-focus sl-btn-gloss inline-flex px-3.5 py-1.5 text-xs"
+              >
+                <span>{isBangla ? 'সাইন ইন' : 'Sign in'}</span>
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            )}
           </div>
         </div>
 
