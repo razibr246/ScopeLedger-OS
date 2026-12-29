@@ -97,7 +97,20 @@ export default function WelcomePage() {
           </div>
         </div>
 
-        <div className="text-center">
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <Button
+            onClick={() => router.push('/scopeledger')}
+            className="inline-flex items-center gap-2"
+          >
+            Open Command Center <ArrowRight className="h-4 w-4" />
+          </Button>
+          <Button
+            onClick={() => router.push('/dashboard')}
+            variant="outline"
+            className="inline-flex items-center gap-2"
+          >
+            Go to Dashboard <ArrowRight className="h-4 w-4" />
+          </Button>
           <Button
             onClick={() => router.push('/profile')}
             variant="outline"
@@ -199,7 +212,7 @@ export default function WelcomePage() {
               {
                 icon: <Mail className="text-muted-foreground h-4 w-4" />,
                 label: 'Email Support',
-                value: 'support@kontrora.com',
+                value: 'support@scopeledger.app',
               },
               {
                 icon: <Phone className="text-muted-foreground h-4 w-4" />,
