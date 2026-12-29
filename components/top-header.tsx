@@ -82,16 +82,16 @@ export function TopHeader({
 
       {/* Right side: User avatar dropdown */}
       <div className="flex items-center gap-3">
-        {/* Time entries quick link */}
+        {/* ScopeLedger Command Center quick link */}
         <Button
           variant="ghost"
           size="icon"
           className="h-8 w-8 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
           asChild
         >
-          <Link href="/time-entries">
+          <Link href="/scopeledger" title="Open ScopeLedger OS">
             <Clock className="h-4 w-4" />
-            <span className="sr-only">Time Entries</span>
+            <span className="sr-only">Command Center</span>
           </Link>
         </Button>
 
@@ -138,9 +138,9 @@ export function TopHeader({
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuItem asChild>
-                <Link href="/time-entries" className="flex cursor-pointer items-center">
+                <Link href="/scopeledger" className="flex cursor-pointer items-center">
                   <Clock className="mr-2 h-4 w-4" />
-                  <span>Time Entries</span>
+                  <span>Command Center</span>
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
