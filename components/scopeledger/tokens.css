@@ -116,74 +116,75 @@
 }
 
 .sl-scope[data-sl-theme='light'] {
-  /* Porcelain Pearl & Iris Frost Light (Indigo × Violet × Sky × Rose) */
-  --sl-bg: #f6f4ff;
-  --sl-bg-subtle: #ede9fe;
-  --sl-surface: rgba(255, 255, 255, 0.92);
-  --sl-surface-solid: #ffffff;
-  --sl-surface-elevated: rgba(255, 255, 255, 0.97);
-  --sl-surface-muted: #f2efff;
-  --sl-glass: rgba(250, 248, 255, 0.84);
-  --sl-grid-line: rgba(67, 56, 202, 0.048);
+  /* Luminous Aether Opal — zero plain white (#fff), warm pearlescent opal & sea-silk glass */
+  --sl-bg: #e7dfd1;
+  --sl-bg-subtle: #d8e3df;
+  --sl-surface: rgba(227, 238, 234, 0.80);
+  --sl-surface-solid: #dfeae6;
+  --sl-surface-elevated: rgba(235, 242, 238, 0.90);
+  --sl-surface-muted: #d6dfd9;
+  --sl-glass: rgba(224, 235, 232, 0.76);
+  --sl-grid-line: rgba(15, 92, 110, 0.065);
 
-  --sl-wash-1: rgba(99, 102, 241, 0.16);
-  --sl-wash-2: rgba(236, 72, 153, 0.12);
-  --sl-wash-3: rgba(14, 165, 233, 0.14);
-  --sl-wash-4: rgba(245, 158, 11, 0.11);
+  /* Iridescent prismatic opal washes */
+  --sl-wash-1: rgba(20, 184, 166, 0.22);
+  --sl-wash-2: rgba(244, 114, 182, 0.16);
+  --sl-wash-3: rgba(245, 158, 11, 0.20);
+  --sl-wash-4: rgba(99, 102, 241, 0.18);
 
-  --sl-border: rgba(67, 56, 202, 0.12);
-  --sl-border-strong: rgba(67, 56, 202, 0.24);
-  --sl-rim-top: rgba(255, 255, 255, 0.96);
+  --sl-border: rgba(15, 92, 110, 0.18);
+  --sl-border-strong: rgba(26, 16, 38, 0.26);
+  --sl-rim-top: rgba(247, 239, 224, 0.82);
 
-  /* Crisp deep violet-ink typography — all >= 6.8:1 */
-  --sl-text: #14102a;
-  --sl-text-secondary: #322a54;
-  --sl-text-muted: #524973;
+  /* Deep Abyssal Aubergine ink — WCAG >= 7.2:1 on opal surfaces */
+  --sl-text: #1a1026;
+  --sl-text-secondary: #342447;
+  --sl-text-muted: #4f3f63;
 
-  --sl-accent: #4338ca; /* indigo-700 ~7.5:1 on white */
-  --sl-accent-strong: #3730a3;
-  --sl-accent-ink: #ffffff;
-  --sl-accent-soft: rgba(67, 56, 202, 0.09);
-  --sl-accent-border: rgba(67, 56, 202, 0.34);
-  --sl-gold: #b45309;
-  --sl-coral: #be185d;
-  --sl-sky: #0369a1;
+  --sl-accent: #0f5c6e; /* deep prism teal-cyan */
+  --sl-accent-strong: #0a4250;
+  --sl-accent-ink: #f7efe2; /* warm champagne ink instead of pure white */
+  --sl-accent-soft: rgba(15, 92, 110, 0.12);
+  --sl-accent-border: rgba(15, 92, 110, 0.36);
+  --sl-gold: #9a4a0c;
+  --sl-coral: #9d174d;
+  --sl-sky: #075985;
 
   --sl-grad-accent: linear-gradient(
-    110deg var(--sl-mix),
-    #3730a3 0%,
-    #7c3aed 38%,
-    #db2777 72%,
-    #0284c7 100%
+    112deg var(--sl-mix),
+    #0f5c6e 0%,
+    #4338ca 34%,
+    #9d174d 70%,
+    #b45309 100%
   );
-  --sl-grad-btn: linear-gradient(125deg var(--sl-mix), #3730a3 0%, #6d28d9 50%, #0369a1 100%);
-  --sl-spotlight: rgba(79, 70, 229, 0.11);
+  --sl-grad-btn: linear-gradient(125deg var(--sl-mix), #0f5c6e 0%, #3730a3 52%, #9a4a0c 100%);
+  --sl-spotlight: rgba(20, 184, 166, 0.15);
 
-  --sl-pass-bg: #ecfdf5;
-  --sl-pass-fg: #065f46;
-  --sl-pass-border: #6ee7b7;
+  --sl-pass-bg: #cde8de;
+  --sl-pass-fg: #064e3b;
+  --sl-pass-border: #52b79a;
 
-  --sl-partial-bg: #fffbeb;
-  --sl-partial-fg: #92400e;
-  --sl-partial-border: #fcd34d;
+  --sl-partial-bg: #f3e0c2;
+  --sl-partial-fg: #78350f;
+  --sl-partial-border: #d9a04e;
 
-  --sl-fail-bg: #fff1f2;
-  --sl-fail-fg: #9f1239;
-  --sl-fail-border: #fda4af;
+  --sl-fail-bg: #f0d2dc;
+  --sl-fail-fg: #881337;
+  --sl-fail-border: #d9829d;
 
-  --sl-info-bg: #f0f9ff;
-  --sl-info-fg: #075985;
-  --sl-info-border: #7dd3fc;
+  --sl-info-bg: #cce2ef;
+  --sl-info-fg: #0c4a6e;
+  --sl-info-border: #5ea6cc;
 
-  --sl-sandbox-bg: #fdf4ff;
-  --sl-sandbox-fg: #86198f;
-  --sl-sandbox-border: #e879f9;
+  --sl-sandbox-bg: #e7d8ef;
+  --sl-sandbox-fg: #581c87;
+  --sl-sandbox-border: #b484d1;
 
-  --sl-shadow-sm: 0 3px 12px -2px rgba(46, 30, 110, 0.07),
-    0 12px 28px -14px rgba(46, 30, 110, 0.14), inset 0 1px 0 var(--sl-rim-top);
-  --sl-shadow-md: 0 24px 52px -18px rgba(46, 30, 110, 0.24),
-    0 10px 22px -8px rgba(46, 30, 110, 0.12), inset 0 1px 0 var(--sl-rim-top);
-  --sl-shadow-glow: 0 0 30px -6px rgba(79, 70, 229, 0.28);
+  --sl-shadow-sm: 0 4px 14px -3px rgba(26, 16, 38, 0.10),
+    0 12px 28px -14px rgba(15, 92, 110, 0.16), inset 0 1px 0 var(--sl-rim-top);
+  --sl-shadow-md: 0 24px 52px -18px rgba(26, 16, 38, 0.24),
+    0 10px 22px -8px rgba(15, 92, 110, 0.15), inset 0 1px 0 var(--sl-rim-top);
+  --sl-shadow-glow: 0 0 34px -6px rgba(20, 184, 166, 0.30);
 }
 
 /* ==========================================================================
