@@ -1,30 +1,56 @@
 import { createAdminSupabaseClient } from '@/lib/supabase-server';
 import crypto from 'crypto';
 
+export interface FirstRunStatus {
+  firstRun: boolean;
+  configured: boolean;
+  reason?: 'missing_service_role_key' | 'db_error';
+}
+
 // Generate a cryptographically secure setup token
 export function generateToken(): string {
   return crypto.randomBytes(32).toString('hex');
 }
 
-// Check if this is a first run (no user_profiles exist)
-export async function isFirstRun(): Promise<boolean> {
+// Inspect first-run status WITHOUT falsely trapping users in /onboarding when
+// SUPABASE_SERVICE_ROLE_KEY is missing or a database error occurs.
+export async function getFirstRunStatus(): Promise<FirstRunStatus> {
   const supabase = createAdminSupabaseClient();
   if (!supabase) {
-    console.error(
-      'isFirstRun: SUPABASE_SERVICE_ROLE_KEY not configured. Cannot check first-run status.',
+    console.warn(
+      'getFirstRunStatus: SUPABASE_SERVICE_ROLE_KEY not configured; skipping forced first-run onboarding.',
     );
-    // Fallback: assume first run if admin client unavailable
-    // This ensures the onboarding wizard shows even if the env var is missing
-    return true;
+    return {
+      firstRun: false,
+      configured: false,
+      reason: 'missing_service_role_key',
+    };
   }
+
   const { count, error } = await supabase
     .from('user_profiles')
     .select('*', { count: 'exact', head: true });
+
   if (error) {
-    console.error('isFirstRun: Failed to query user_profiles:', error.message);
-    return true; // Assume first run on error — better to show onboarding than login
+    console.error('getFirstRunStatus: Failed to query user_profiles:', error.message);
+    return {
+      firstRun: false,
+      configured: true,
+      reason: 'db_error',
+    };
   }
-  return (count ?? 0) === 0;
+
+  return {
+    firstRun: (count ?? 0) === 0,
+    configured: true,
+  };
+}
+
+// Check if this is a genuine first run (configured DB with 0 user_profiles).
+// Fails safe to `false` when unconfigured so existing users can always reach /login.
+export async function isFirstRun(): Promise<boolean> {
+  const status = await getFirstRunStatus();
+  return status.configured && !status.reason && status.firstRun;
 }
 
 // Create a new setup token (15 minute expiry)

@@ -1,9 +1,10 @@
 const { NextResponse } = require('next/server');
-const { isFirstRun } = require('@/lib/onboarding/setup-token');
-// GET - Just check if this is a first run (no token generation)
+const { getFirstRunStatus } = require('@/lib/onboarding/setup-token');
+
+// GET - Check first-run status and whether server-side admin key is configured (no token generation)
 async function GET() {
-  const firstRun = await isFirstRun();
-  return NextResponse.json({ firstRun });
+  const status = await getFirstRunStatus();
+  return NextResponse.json(status);
 }
 
 // CommonJS exports

@@ -5,23 +5,41 @@ import { useRouter } from 'next/navigation';
 import { SetupWizard } from '@/components/onboarding/setup-wizard';
 import { apiFetch } from '@/lib/api-config';
 
+interface FirstRunState {
+  firstRun: boolean;
+  configured: boolean;
+  reason?: 'missing_service_role_key' | 'db_error';
+}
+
 export default function OnboardingPage() {
   const router = useRouter();
   const [checking, setChecking] = useState(true);
-  const [isFirstRun, setIsFirstRun] = useState(false);
+  const [status, setStatus] = useState<FirstRunState>({
+    firstRun: false,
+    configured: false,
+  });
 
   useEffect(() => {
     apiFetch('/api/onboarding/check-first-run')
       .then((res) => res.json())
-      .then((data) => {
-        if (!data.firstRun) {
+      .then((data: FirstRunState) => {
+        if (data?.configured === true && data?.firstRun === false && !data?.reason) {
           router.replace('/login');
-        } else {
-          setIsFirstRun(true);
+          return;
         }
+        setStatus({
+          firstRun: Boolean(data?.firstRun),
+          configured: Boolean(data?.configured),
+          reason: data?.reason,
+        });
         setChecking(false);
       })
       .catch(() => {
+        setStatus({
+          firstRun: false,
+          configured: false,
+          reason: 'db_error',
+        });
         setChecking(false);
       });
   }, [router]);
@@ -29,13 +47,11 @@ export default function OnboardingPage() {
   if (checking) {
     return (
       <div className="text-center">
-        <div className="mx-auto h-8 w-8 animate-spin rounded-full border-b-2 border-blue-600" />
-        <p className="text-muted-foreground mt-4">Checking system status...</p>
+        <div className="mx-auto h-9 w-9 animate-spin rounded-full border-2 border-indigo-400/20 border-t-indigo-400" />
+        <p className="mt-4 text-sm text-slate-400">Checking system status...</p>
       </div>
     );
   }
 
-  if (!isFirstRun) return null;
-
-  return <SetupWizard />;
+  return <SetupWizard initialConfigured={status.configured} initialReason={status.reason} />;
 }

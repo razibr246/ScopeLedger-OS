@@ -12,13 +12,14 @@ export default function Page() {
   const router = useRouter();
   const supabaseReady = isSupabaseConfigured();
 
-  // Check for first-run (no users) and redirect to onboarding
+  // Check for genuine first-run (configured DB with 0 users) and redirect to onboarding.
+  // Never redirect when SUPABASE_SERVICE_ROLE_KEY is unset so users can always sign in.
   useEffect(() => {
     if (!supabaseReady) return;
     apiFetch('/api/onboarding/check-first-run')
       .then((res) => res.json())
       .then((data) => {
-        if (data.firstRun) {
+        if (data?.firstRun === true && data?.configured === true && !data?.reason) {
           router.replace('/onboarding');
         }
       })
@@ -43,10 +44,10 @@ export default function Page() {
   // Show loading state while checking auth
   if (loading) {
     return (
-      <div className="flex min-h-svh w-full items-center justify-center bg-[#080B0F] p-6 md:p-10">
+      <div className="flex min-h-svh w-full items-center justify-center bg-[#080711] p-6 md:p-10">
         <div className="w-full max-w-sm text-center">
-          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-b-2 border-[#00C2A8]"></div>
-          <p className="mt-3 text-sm text-[#8B9BB4]">Checking authentication...</p>
+          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-indigo-400/20 border-t-indigo-400"></div>
+          <p className="mt-3 text-sm text-slate-400">Checking authentication...</p>
         </div>
       </div>
     );
@@ -55,17 +56,17 @@ export default function Page() {
   // If user is authenticated, show loading while redirecting
   if (user) {
     return (
-      <div className="flex min-h-svh w-full items-center justify-center bg-[#080B0F] p-6 md:p-10">
+      <div className="flex min-h-svh w-full items-center justify-center bg-[#080711] p-6 md:p-10">
         <div className="w-full max-w-sm text-center">
-          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-b-2 border-[#00C2A8]"></div>
-          <p className="mt-3 text-sm text-[#8B9BB4]">Redirecting...</p>
+          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-indigo-400/20 border-t-indigo-400"></div>
+          <p className="mt-3 text-sm text-slate-400">Redirecting...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="grid-bg flex min-h-svh w-full items-center justify-center bg-[#080B0F] p-6 md:p-10">
+    <div className="grid-bg flex min-h-svh w-full items-center justify-center bg-[#080711] p-6 md:p-10">
       <div className="w-full max-w-2xl">
         {/* Show setup instructions when database is not configured */}
         {!supabaseReady && (
