@@ -117,12 +117,13 @@ export async function hasAccountAccessServer(
   userId: string,
   accountId: string,
 ): Promise<boolean> {
-  // Check if user is an account member
+  // Check if user is an active (non-removed) account member
   const { data: memberData } = await supabase
     .from('account_members')
     .select('id')
     .eq('user_id', userId)
     .eq('account_id', accountId)
+    .is('removed_at', null)
     .limit(1);
 
   if (memberData && memberData.length > 0) {

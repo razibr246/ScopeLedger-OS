@@ -6,6 +6,7 @@ import Link from 'next/link';
 import {
   AlertTriangle,
   ArrowUpRight,
+  Command,
   FileSpreadsheet,
   Globe,
   Landmark,
@@ -42,6 +43,8 @@ import {
   ProvenancePill,
   SpotlightCard,
 } from './motion-primitives';
+import { CommandPalette } from './command-palette';
+import { FeeSavingsChart } from './savings-chart';
 
 type ActiveTab = 'overview' | 'verification' | 'estimates' | 'scope-guard' | 'erq';
 
@@ -49,6 +52,7 @@ export function ScopeLedgerCommandCenter() {
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   const [locale, setLocale] = useState<Locale>('en');
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<ActiveTab>('overview');
   const [selectedRail, setSelectedRail] = useState<PaymentRail>('BD_PSO_TCSA');
   const [milestoneAmountUsd, setMilestoneAmountUsd] = useState('12500');
@@ -239,6 +243,28 @@ export function ScopeLedgerCommandCenter() {
           </div>
 
           <div className="flex items-center gap-2">
+            {/* Cmd+K Command Palette trigger */}
+            <button
+              type="button"
+              onClick={() => setCommandOpen(true)}
+              aria-label="Open command palette (Cmd+K)"
+              className="sl-focus hidden items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-opacity hover:opacity-85 lg:inline-flex"
+              style={{
+                backgroundColor: 'var(--sl-surface)',
+                borderColor: 'var(--sl-border-strong)',
+                color: 'var(--sl-text-secondary)',
+              }}
+            >
+              <Command className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{isBangla ? 'খুঁজুন' : 'Search'}</span>
+              <span
+                className="sl-mono rounded border px-1 py-0.5 text-[10px]"
+                style={{ borderColor: 'var(--sl-border)', color: 'var(--sl-text-muted)' }}
+              >
+                ⌘K
+              </span>
+            </button>
+
             {/* Motion toggle */}
             <button
               type="button"
@@ -425,6 +451,12 @@ export function ScopeLedgerCommandCenter() {
                 </span>
               </div>
             </div>
+
+            {activeTab === 'overview' && (
+              <div className="mt-6">
+                <FeeSavingsChart locale={locale} theme={theme} />
+              </div>
+            )}
           </section>
         )}
 
@@ -614,6 +646,12 @@ export function ScopeLedgerCommandCenter() {
                 })}
               </div>
             </div>
+
+            {activeTab === 'overview' && (
+              <div className="mt-6">
+                <FeeSavingsChart locale={locale} theme={theme} />
+              </div>
+            )}
           </section>
         )}
 
@@ -734,6 +772,12 @@ export function ScopeLedgerCommandCenter() {
                 );
               })}
             </div>
+
+            {activeTab === 'overview' && (
+              <div className="mt-6">
+                <FeeSavingsChart locale={locale} theme={theme} />
+              </div>
+            )}
           </section>
         )}
 
@@ -806,6 +850,17 @@ export function ScopeLedgerCommandCenter() {
           </div>
         </div>
       </footer>
+      <CommandPalette
+        open={commandOpen}
+        onOpenChange={setCommandOpen}
+        onNavigateTab={setActiveTab}
+        onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+        onToggleLocale={() => setLocale((prev) => (prev === 'en' ? 'bn' : 'en'))}
+        onToggleMotion={() => setReducedMotion((prev) => !prev)}
+        theme={theme}
+        locale={locale}
+        reducedMotion={reducedMotion}
+      />
     </div>
   );
 }
