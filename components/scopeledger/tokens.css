@@ -291,6 +291,30 @@
 .sl-bangla {
   font-family: var(--font-noto-sans-bengali), var(--font-inter), 'Noto Sans Bengali', sans-serif;
   line-height: 1.68;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+
+/* Prevent uppercase tracking from breaking Bengali conjunct glyphs */
+.sl-scope[lang='bn'] .uppercase,
+.sl-scope[lang='bn'] .sl-eyebrow {
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+
+/* Mobile tab-strip edge fade cue */
+.sl-tab-scroll {
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.sl-tab-scroll::-webkit-scrollbar {
+  display: none;
+}
+@media (max-width: 767px) {
+  .sl-tab-scroll {
+    mask-image: linear-gradient(to right, #000 0%, #000 88%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, #000 0%, #000 88%, transparent 100%);
+  }
 }
 
 /* ==========================================================================

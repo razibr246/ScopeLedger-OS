@@ -88,7 +88,7 @@ export const metadata: Metadata = {
       'AI-native PSA, SOW-RAG scope guard, and non-custodial dual-rail milestone escrow.',
   },
   icons: {
-    icon: '/tab-logo.gif',
+    icon: '/icon.svg',
   },
 };
 

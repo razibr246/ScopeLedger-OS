@@ -280,7 +280,15 @@ export function ScopeLedgerCommandCenter() {
               }}
             >
               <Waves className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{reducedMotion ? 'Calm' : 'Motion'}</span>
+              <span className={isBangla ? 'sl-bangla' : ''}>
+                {reducedMotion
+                  ? isBangla
+                    ? 'শান্ত'
+                    : 'Calm'
+                  : isBangla
+                    ? 'মোশন'
+                    : 'Motion'}
+              </span>
             </button>
 
             {/* EN / বাংলা Toggle */}
@@ -331,10 +339,10 @@ export function ScopeLedgerCommandCenter() {
         </div>
 
         {/* Floating Pill Navigation Tabs */}
-        <div className="mx-auto max-w-7xl overflow-x-auto px-4 pb-2.5 sm:px-6">
+        <div className="sl-tab-scroll mx-auto max-w-7xl overflow-x-auto px-4 pb-2.5 sm:px-6">
           <nav
             aria-label="ScopeLedger OS workspaces"
-            className="inline-flex min-w-max items-center gap-1 rounded-full border p-1"
+            className="inline-flex min-w-max items-center gap-1 rounded-full border p-1 pr-6 md:pr-1"
             style={{
               backgroundColor: 'var(--sl-bg-subtle)',
               borderColor: 'var(--sl-border)',
@@ -347,7 +355,16 @@ export function ScopeLedgerCommandCenter() {
                 <button
                   key={tab.id}
                   type="button"
-                  onClick={() => setActiveTab(tab.id)}
+                  onClick={() => {
+                    setActiveTab(tab.id);
+                    if (typeof window !== 'undefined' && tab.id !== 'overview') {
+                      window.requestAnimationFrame(() => {
+                        document
+                          .getElementById('sl-workspace-top')
+                          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                      });
+                    }
+                  }}
                   aria-current={isActive ? 'page' : undefined}
                   className={`sl-focus inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
                     isBangla ? 'sl-bangla' : ''
@@ -369,7 +386,7 @@ export function ScopeLedgerCommandCenter() {
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto max-w-7xl space-y-10 px-4 py-8 sm:px-6 sm:py-10">
+      <main id="sl-workspace-top" className="mx-auto max-w-7xl scroll-mt-36 space-y-10 px-4 py-8 sm:px-6 sm:py-10">
         {/* Editorial Hero Stage */}
         {activeTab === 'overview' && (
           <section className="sl-reveal relative overflow-hidden rounded-3xl border px-7 py-10 sm:px-12 sm:py-14 sl-card">
@@ -460,7 +477,8 @@ export function ScopeLedgerCommandCenter() {
           </section>
         )}
 
-        {/* Spotlight KPI Bento Strip */}
+        {/* Spotlight KPI Bento Strip (compact/hidden inside focused workbenches to avoid scroll jump) */}
+        {activeTab === 'overview' && (
         <section
           aria-label="Live telemetry"
           className="sl-reveal sl-reveal-delay-1 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
@@ -541,6 +559,7 @@ export function ScopeLedgerCommandCenter() {
             </div>
           </SpotlightCard>
         </section>
+        )}
 
         {/* Dual-Rail Escrow Inspector */}
         {(activeTab === 'overview' || activeTab === 'verification') && (
@@ -603,18 +622,24 @@ export function ScopeLedgerCommandCenter() {
                           backgroundColor: isSelected ? 'var(--sl-accent-soft)' : 'transparent',
                         }}
                       >
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="text-sm font-semibold" style={{ color: 'var(--sl-text)' }}>
+                        <div className="flex items-center justify-between gap-3">
+                          <span className="truncate text-sm font-semibold" style={{ color: 'var(--sl-text)' }}>
                             {label}
                           </span>
                           <span
                             className={
                               rail === 'BD_PSO_TCSA'
-                                ? 'sl-pill-pass rounded-full px-2.5 py-0.5 text-[11px] font-semibold'
-                                : 'sl-pill-info rounded-full px-2.5 py-0.5 text-[11px] font-semibold'
+                                ? 'sl-pill-pass shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-semibold'
+                                : 'sl-pill-info shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-semibold'
                             }
                           >
-                            {rail === 'BD_PSO_TCSA' ? '$0 Buyer Fee' : '0.5% Cap $150'}
+                            {rail === 'BD_PSO_TCSA'
+                              ? isBangla
+                                ? '$০ ক্রেতা ফি'
+                                : '$0 Buyer Fee'
+                              : isBangla
+                                ? '০.৫% ক্যাপ $১৫০'
+                                : '0.5% Cap $150'}
                           </span>
                         </div>
                         <p className="mt-1.5 text-xs" style={{ color: 'var(--sl-text-muted)' }}>
@@ -622,19 +647,25 @@ export function ScopeLedgerCommandCenter() {
                         </p>
                         <dl className="mt-4 grid grid-cols-3 gap-2 text-xs">
                           <div>
-                            <dt style={{ color: 'var(--sl-text-muted)' }}>Buyer Fee</dt>
+                            <dt style={{ color: 'var(--sl-text-muted)' }}>
+                              {isBangla ? 'ক্রেতা ফি' : 'Buyer Fee'}
+                            </dt>
                             <dd className="sl-mono mt-0.5 text-sm font-bold" style={{ color: 'var(--sl-pass-fg)' }}>
                               {formatMinorUnits(data.buyerFeeMinor, 'USD')}
                             </dd>
                           </div>
                           <div>
-                            <dt style={{ color: 'var(--sl-text-muted)' }}>Platform Fee</dt>
+                            <dt style={{ color: 'var(--sl-text-muted)' }}>
+                              {isBangla ? 'প্ল্যাটফর্ম ফি' : 'Platform Fee'}
+                            </dt>
                             <dd className="sl-mono mt-0.5 text-sm font-bold" style={{ color: 'var(--sl-text)' }}>
                               {formatMinorUnits(data.orchestrationFeeMinor, 'USD')}
                             </dd>
                           </div>
                           <div>
-                            <dt style={{ color: 'var(--sl-text-muted)' }}>Net Payout</dt>
+                            <dt style={{ color: 'var(--sl-text-muted)' }}>
+                              {isBangla ? 'নিট পেআউট' : 'Net Payout'}
+                            </dt>
                             <dd className="sl-mono mt-0.5 text-sm font-bold" style={{ color: 'var(--sl-text)' }}>
                               {formatMinorUnits(data.netProviderMinor, 'USD')}
                             </dd>
@@ -660,7 +691,7 @@ export function ScopeLedgerCommandCenter() {
           <section className="sl-reveal sl-reveal-delay-3">
             <GhostSectionHeader
               watermark="MODULES"
-              eyebrow="Focused Workspaces"
+              eyebrow={isBangla ? 'ফোকাসড ওয়ার্কস্পেস' : 'Focused Workspaces'}
               title={isBangla ? 'সকল ওয়ার্কস্পেস' : 'Explore'}
               italicAccent={isBangla ? 'এক নজরে' : 'Workspaces'}
               subtitle={
