@@ -626,6 +626,47 @@
   transition-duration: 0.01ms !important;
 }
 
+/* Tactile micro-grain & subtle spring hover craft (real opal / frosted glass feel) */
+.sl-scope {
+  position: relative;
+}
+
+.sl-scope::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.028;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+.sl-scope > * {
+  position: relative;
+  z-index: 1;
+}
+
+.sl-bento-card,
+.sl-spotlight-card {
+  transition:
+    transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s ease;
+  will-change: transform;
+}
+
+.sl-bento-card:hover,
+.sl-spotlight-card:hover {
+  transform: translateY(-2.5px);
+  box-shadow: var(--sl-shadow-md), var(--sl-shadow-glow);
+}
+
+.sl-scope[data-sl-theme='light'] .sl-bento-card:hover,
+.sl-scope[data-sl-theme='light'] .sl-spotlight-card:hover {
+  border-color: rgba(15, 92, 110, 0.36);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sl-scope *,
   .sl-scope *::before,
