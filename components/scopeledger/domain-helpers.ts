@@ -136,7 +136,7 @@ export function calculateRailFees(grossMinor: number, rail: PaymentRail): FeeBre
       buyerFeeMinor: 0,
       orchestrationFeeMinor: 0,
       netProviderMinor: gross,
-      ruleApplied: 'BD_PSO_TCSA: Buyer fee hard-locked to 0 minor units',
+      ruleApplied: 'Local compliance rule: $0 buyer fee',
     };
   }
   const rawFee = Math.round((gross * 5) / 1000); // 0.5% integer-rounded
@@ -149,8 +149,8 @@ export function calculateRailFees(grossMinor: number, rail: PaymentRail): FeeBre
     netProviderMinor: Math.max(0, gross - cappedFee),
     ruleApplied:
       rawFee > 15000
-        ? 'STRIPE_CONNECT: 0.5% orchestration fee capped at $150.00/milestone'
-        : 'STRIPE_CONNECT: 0.5% orchestration fee applied in minor units',
+        ? '0.5% flat fee, capped at $150 per milestone'
+        : '0.5% flat platform fee per milestone',
   };
 }
 
