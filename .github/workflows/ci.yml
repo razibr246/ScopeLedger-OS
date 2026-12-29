@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund --before=2026-10-01
+
+      - name: Run TypeScript & domain tests (Vitest)
+        run: npx vitest run
+
+      - name: Run Python AI runtime tests
+        working-directory: services/ai-runtime
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Build Next.js production bundle
+        run: npm run build
