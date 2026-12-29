@@ -21,6 +21,7 @@ export interface CommandItem {
   id: string;
   label: string;
   hint?: string;
+  keywords?: string;
   group: 'Workspaces' | 'Preferences' | 'Links';
   icon: ComponentType<{ className?: string }>;
   onSelect: () => void;
@@ -55,16 +56,18 @@ export function CommandPalette({
     () => [
       {
         id: 'nav-overview',
-        label: locale === 'bn' ? 'ওভারভিউ ড্যাশবোর্ড' : 'Overview Command Center',
-        hint: 'G O',
+        label: locale === 'bn' ? 'ওভারভিউ ড্যাশবোর্ড' : 'Overview & Escrow',
+        hint: 'Home',
+        keywords: 'overview dashboard escrow rail payout fees savings',
         group: 'Workspaces',
         icon: Layers,
         onSelect: () => onNavigateTab('overview'),
       },
       {
         id: 'nav-verification',
-        label: locale === 'bn' ? 'প্রমাণ যাচাই ও HITL অনুমোদন' : 'Evidence & HITL Approval Gate',
-        hint: 'MUST',
+        label: locale === 'bn' ? 'প্রমাণ যাচাই ও অনুমোদন' : 'Verification & Approval',
+        hint: 'Review',
+        keywords: 'verify evidence approval hitl deliverable milestone release',
         group: 'Workspaces',
         icon: Scale,
         onSelect: () => onNavigateTab('verification'),
@@ -72,31 +75,35 @@ export function CommandPalette({
       {
         id: 'nav-estimates',
         label: locale === 'bn' ? 'এস্টিমেট ও লাইন আইটেম' : 'Estimates & Line Items',
-        hint: 'Minor Units',
+        hint: 'Billing',
+        keywords: 'estimates quotes billing invoice line items price',
         group: 'Workspaces',
         icon: FileSpreadsheet,
         onSelect: () => onNavigateTab('estimates'),
       },
       {
         id: 'nav-scope-guard',
-        label: locale === 'bn' ? 'স্কোপ গার্ড (SOW-RAG)' : 'Scope Guard (SOW-RAG)',
-        hint: 'Change Order',
+        label: locale === 'bn' ? 'স্কোপ গার্ড' : 'Scope Guard',
+        hint: 'Scope',
+        keywords: 'scope creep change order sow contract request',
         group: 'Workspaces',
         icon: Sparkles,
         onSelect: () => onNavigateTab('scope-guard'),
       },
       {
         id: 'nav-erq',
-        label: locale === 'bn' ? '৫০% ERQ প্রুফ-প্যাক' : '50% ERQ Proof-Pack Compiler',
-        hint: 'SHA-256',
+        label: locale === 'bn' ? 'বাংলাদেশ ব্যাংক ERQ রিপোর্ট' : 'ERQ Compliance Pack',
+        hint: 'Compliance',
+        keywords: 'erq bangladesh bank usd bdt retention compliance export',
         group: 'Workspaces',
         icon: ShieldCheck,
         onSelect: () => onNavigateTab('erq'),
       },
       {
         id: 'pref-theme',
-        label: theme === 'dark' ? 'Switch to Light Mode (Porcelain Iris)' : 'Switch to Dark Mode (Aurora Obsidian)',
+        label: theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode',
         hint: 'Theme',
+        keywords: 'theme dark light appearance color mode',
         group: 'Preferences',
         icon: theme === 'dark' ? Sun : Moon,
         onSelect: onToggleTheme,
@@ -105,14 +112,16 @@ export function CommandPalette({
         id: 'pref-locale',
         label: locale === 'en' ? 'ভাষা পরিবর্তন করুন: বাংলা' : 'Switch Language: English',
         hint: locale === 'en' ? 'BN' : 'EN',
+        keywords: 'language locale bangla bengali english',
         group: 'Preferences',
         icon: Globe,
         onSelect: onToggleLocale,
       },
       {
         id: 'pref-motion',
-        label: reducedMotion ? 'Enable Animations (Motion)' : 'Reduce Motion (Calm Mode)',
-        hint: 'A11y',
+        label: reducedMotion ? 'Enable Animations' : 'Reduce Motion',
+        hint: 'Motion',
+        keywords: 'motion animations calm accessibility reduce',
         group: 'Preferences',
         icon: Waves,
         onSelect: onToggleMotion,
@@ -128,7 +137,8 @@ export function CommandPalette({
       (item) =>
         item.label.toLowerCase().includes(q) ||
         item.group.toLowerCase().includes(q) ||
-        (item.hint ?? '').toLowerCase().includes(q)
+        (item.hint ?? '').toLowerCase().includes(q) ||
+        (item.keywords ?? '').toLowerCase().includes(q)
     );
   }, [items, query]);
 
