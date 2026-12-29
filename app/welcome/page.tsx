@@ -2,19 +2,19 @@
 
 import { useAuth } from '@/lib/hooks/useAuth';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { useEffect } from 'react';
-import { Button } from '@/components/ui/button';
 import { isUnassigned, isSuperadmin } from '@/lib/rbac';
 import {
-  CheckCircle,
-  Clock,
-  Users,
-  Building2,
-  Mail,
-  Phone,
-  MapPin,
   ArrowRight,
-  Shield,
+  Building2,
+  CheckCircle2,
+  FileSpreadsheet,
+  FolderKanban,
+  Landmark,
+  ShieldCheck,
+  User,
+  Clock,
 } from 'lucide-react';
 
 export default function WelcomePage() {
@@ -23,23 +23,19 @@ export default function WelcomePage() {
 
   const userIsUnassigned = userProfile ? isUnassigned(userProfile) : false;
   const isSuperadminUser = userProfile ? isSuperadmin(userProfile) : false;
-  const hasRoles = userProfile ? !userIsUnassigned : false;
+  const displayName = (userProfile as { name?: string } | null)?.name || 'there';
+  const email = (userProfile as { email?: string } | null)?.email || user?.email || '';
 
   useEffect(() => {
     if (!loading && !user) router.push('/login');
   }, [user, loading, router]);
 
-  const isAccountCreated = !!user;
-  const isEmailVerified = !!(user as any)?.email_confirmed_at;
-  const isSetupComplete = isAccountCreated && isEmailVerified && hasRoles;
-  const isActuallyUnassigned = userProfile ? isUnassigned(userProfile) : false;
-
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
+      <div className="flex min-h-[70vh] items-center justify-center">
         <div className="text-center">
-          <div className="border-primary mx-auto h-8 w-8 animate-spin rounded-full border-b-2" />
-          <p className="text-muted-foreground mt-3 text-sm">Loading...</p>
+          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-indigo-400/20 border-t-indigo-400" />
+          <p className="mt-3 text-sm text-slate-400">Loading your workspace…</p>
         </div>
       </div>
     );
@@ -47,213 +43,164 @@ export default function WelcomePage() {
 
   if (!user) return null;
 
-  /* ── Unassigned user view ── */
-  if (!loading && userProfile && isActuallyUnassigned) {
-    return (
-      <div className="mx-auto mt-8 max-w-3xl space-y-8 px-4 sm:px-6 lg:px-8">
-        <div className="space-y-2 text-center">
-          <h1 className="page-title">
-            {(userProfile as any)?.name
-              ? `Hello, ${(userProfile as any).name}`
-              : 'Welcome to ScopeLedger OS'}
-          </h1>
-          <p className="page-subtitle">Your account is being set up</p>
-        </div>
+  const hubCards = [
+    {
+      href: '/scopeledger',
+      title: 'Escrow & Overview',
+      description: 'Compare local ($0 buyer fee) vs global payouts, verify deliverables, and run Scope Guard.',
+      cta: 'Open Overview',
+      icon: Landmark,
+      accent: 'from-indigo-500 via-violet-500 to-sky-500',
+      featured: true,
+    },
+    {
+      href: '/projects',
+      title: 'Projects & Tasks',
+      description: 'Manage active client projects, milestones, assignments, and deliverable timelines.',
+      cta: 'View Projects',
+      icon: FolderKanban,
+      accent: 'from-sky-500 to-blue-600',
+    },
+    {
+      href: '/accounts',
+      title: 'Accounts & Estimates',
+      description: 'Create and track client accounts, quotes, and immutable estimate line items.',
+      cta: 'View Accounts',
+      icon: FileSpreadsheet,
+      accent: 'from-violet-500 to-fuchsia-600',
+    },
+    {
+      href: '/profile',
+      title: 'Account & Profile',
+      description: 'Update your personal details, security settings, and session preferences.',
+      cta: 'Open Profile',
+      icon: User,
+      accent: 'from-emerald-500 to-teal-600',
+    },
+  ];
 
-        <div className="border-border space-y-4 rounded-xl border bg-[var(--surface-2)] p-6">
-          <h2 className="text-muted-foreground mb-4 text-sm font-semibold tracking-widest uppercase">
-            Account Status
-          </h2>
-          {[
-            { label: 'Account Created', done: isAccountCreated },
-            { label: 'Email Verified', done: isEmailVerified },
-            { label: 'Role Assignment', done: false },
-          ].map((step) => (
-            <div
-              key={step.label}
-              className="flex items-center justify-between border-b border-white/[0.06] py-2 last:border-0"
-            >
-              <span className="text-foreground text-sm font-medium">{step.label}</span>
-              {step.done ? (
-                <CheckCircle className="text-primary h-5 w-5" />
-              ) : (
-                <span className="rounded-full border border-amber-400/20 bg-amber-400/10 px-2.5 py-1 text-xs font-semibold text-amber-400">
-                  Pending
-                </span>
-              )}
-            </div>
-          ))}
-        </div>
-
-        <div className="space-y-3 rounded-xl border border-amber-400/20 bg-amber-400/5 p-6">
-          <div className="flex items-start gap-3">
-            <Clock className="mt-0.5 h-5 w-5 flex-shrink-0 text-amber-400" />
-            <div>
-              <h3 className="text-foreground mb-1 font-semibold">Role Assignment Pending</h3>
-              <p className="text-muted-foreground text-sm">
-                An administrator will assign you to the appropriate role and department.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-center gap-3">
-          <Button
-            onClick={() => router.push('/scopeledger')}
-            className="inline-flex items-center gap-2"
-          >
-            Open Command Center <ArrowRight className="h-4 w-4" />
-          </Button>
-          <Button
-            onClick={() => router.push('/dashboard')}
-            variant="outline"
-            className="inline-flex items-center gap-2"
-          >
-            Go to Dashboard <ArrowRight className="h-4 w-4" />
-          </Button>
-          <Button
-            onClick={() => router.push('/profile')}
-            variant="outline"
-            className="inline-flex items-center gap-2"
-          >
-            View Profile <ArrowRight className="h-4 w-4" />
-          </Button>
-        </div>
-      </div>
-    );
-  }
-
-  /* ── Assigned user view ── */
   return (
-    <div className="mt-8 space-y-8 px-4 sm:px-6 lg:px-8">
-      <div className="space-y-2 text-center">
-        <h1 className="page-title">
-          {(userProfile as any)?.name ? `Hello, ${(userProfile as any).name}` : 'Welcome to ScopeLedger OS'}
-        </h1>
-        <p className="page-subtitle">{isSuperadminUser ? 'Superadmin access' : 'Welcome back'}</p>
-      </div>
-
-      {!isSetupComplete && (
-        <div className="border-border mx-auto max-w-2xl space-y-4 rounded-xl border bg-[var(--surface-2)] p-6">
-          <div className="mb-4 flex items-center gap-2">
-            <Shield className="text-primary h-5 w-5" />
-            <h2 className="text-foreground font-semibold">Account Status</h2>
+    <div className="mx-auto max-w-5xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
+      {/* Header Banner */}
+      <section
+        className="relative overflow-hidden rounded-3xl border border-white/10 p-6 shadow-2xl shadow-black/40 sm:p-9"
+        style={{
+          background:
+            'linear-gradient(135deg, rgba(22, 20, 44, 0.92) 0%, rgba(15, 14, 28, 0.94) 55%, rgba(12, 28, 46, 0.92) 100%)',
+        }}
+      >
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="space-y-2">
+            <span className="inline-flex items-center gap-2 rounded-full border border-indigo-400/25 bg-indigo-500/10 px-3 py-1 text-xs font-medium text-indigo-200">
+              <ShieldCheck className="h-3.5 w-3.5" />
+              {isSuperadminUser
+                ? 'SuperAdmin Workspace'
+                : userIsUnassigned
+                  ? 'Active Account'
+                  : 'Verified Member'}
+            </span>
+            <h1 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+              Hello, {displayName}
+            </h1>
+            <p className="max-w-xl text-sm leading-relaxed text-slate-300">
+              {email ? `Signed in as ${email}. ` : ''}
+              Pick a workspace below to manage milestones, estimates, scope protection, and payouts.
+            </p>
           </div>
-          {[
-            { label: 'Account Created', done: isAccountCreated },
-            { label: 'Email Verified', done: isEmailVerified },
-            {
-              label: 'Role Assignment',
-              done: hasRoles,
-              extra: hasRoles ? (isSuperadminUser ? 'Superadmin' : 'Assigned') : null,
-            },
-          ].map((step) => (
-            <div
-              key={step.label}
-              className="flex items-center justify-between border-b border-white/[0.06] py-2 last:border-0"
+
+          <Link
+            href="/scopeledger"
+            className="inline-flex h-11 items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 via-violet-500 to-sky-500 px-5 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 transition hover:-translate-y-0.5 hover:brightness-110"
+          >
+            Open Overview <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+      </section>
+
+      {/* Main Workspace Hub Grid */}
+      <section aria-label="Workspaces" className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        {hubCards.map((card) => {
+          const Icon = card.icon;
+          return (
+            <Link
+              key={card.href}
+              href={card.href}
+              className={`group flex flex-col justify-between rounded-2xl border p-6 transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 ${
+                card.featured
+                  ? 'border-indigo-400/35 bg-gradient-to-br from-indigo-500/12 via-violet-500/8 to-sky-500/10 hover:border-indigo-400/60'
+                  : 'border-white/10 bg-[#100f1e]/85 hover:border-indigo-400/35 hover:bg-[#151428]/90'
+              }`}
             >
-              <span className="text-foreground text-sm font-medium">{step.label}</span>
-              {step.done ? (
-                <div className="flex items-center gap-2">
-                  <CheckCircle className="text-primary h-5 w-5" />
-                  {step.extra && (
-                    <span className="text-primary text-xs font-medium">{step.extra}</span>
-                  )}
+              <div>
+                <div
+                  className={`flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br ${card.accent} text-white shadow-md`}
+                >
+                  <Icon className="h-5 w-5" />
                 </div>
+                <h2 className="mt-4 text-lg font-semibold text-white">{card.title}</h2>
+                <p className="mt-1.5 text-sm leading-relaxed text-slate-300">{card.description}</p>
+              </div>
+              <div className="mt-5 flex items-center justify-between border-t border-white/[0.08] pt-3.5 text-sm font-medium text-indigo-300">
+                <span>{card.cta}</span>
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </div>
+            </Link>
+          );
+        })}
+      </section>
+
+      {/* Compact Account & Status Row */}
+      <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="rounded-2xl border border-white/10 bg-[#100f1e]/80 p-5">
+          <div className="flex items-center gap-2 text-sm font-semibold text-white">
+            <Building2 className="h-4 w-4 text-indigo-400" />
+            <span>Account Status</span>
+          </div>
+          <div className="mt-4 space-y-2.5 text-sm">
+            <div className="flex items-center justify-between text-slate-300">
+              <span>Account Active</span>
+              <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+            </div>
+            <div className="flex items-center justify-between text-slate-300">
+              <span>Role Status</span>
+              {userIsUnassigned ? (
+                <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/25 bg-amber-400/10 px-2.5 py-0.5 text-xs font-medium text-amber-300">
+                  <Clock className="h-3 w-3" /> Pending Assignment
+                </span>
               ) : (
-                <span className="rounded-full border border-amber-400/20 bg-amber-400/10 px-2.5 py-1 text-xs font-semibold text-amber-400">
-                  Pending
+                <span className="rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2.5 py-0.5 text-xs font-medium text-emerald-300">
+                  {isSuperadminUser ? 'SuperAdmin' : 'Assigned'}
                 </span>
               )}
             </div>
-          ))}
-        </div>
-      )}
-
-      {!isSetupComplete && !isActuallyUnassigned && (
-        <div className="mx-auto w-full max-w-4xl">
-          <h2 className="text-foreground mb-6 text-center text-xl font-bold">What&apos;s Next?</h2>
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-            {[
-              {
-                icon: <Users className="text-primary h-5 w-5" />,
-                title: 'Role Assignment',
-                body: 'An administrator will assign you to the appropriate department and role.',
-              },
-              {
-                icon: <Building2 className="text-primary h-5 w-5" />,
-                title: 'Department Access',
-                body: "Once assigned, you'll have access to department-specific features and projects.",
-              },
-            ].map((card) => (
-              <div
-                key={card.title}
-                className="border-border space-y-3 rounded-xl border bg-[var(--surface-2)] p-6"
-              >
-                <div className="flex items-center gap-2">
-                  {card.icon}
-                  <h3 className="text-foreground font-semibold">{card.title}</h3>
-                </div>
-                <p className="text-muted-foreground text-sm">{card.body}</p>
-              </div>
-            ))}
           </div>
         </div>
-      )}
 
-      <div className="mx-auto w-full max-w-6xl">
-        <div className="border-border rounded-xl border bg-[var(--surface-2)] p-6">
-          <h3 className="text-foreground mb-1 font-semibold">Need IT Support?</h3>
-          <p className="text-muted-foreground mb-5 text-sm">
-            Contact the ScopeLedger OS team for assistance
+        <div className="rounded-2xl border border-white/10 bg-[#100f1e]/80 p-5">
+          <div className="flex items-center gap-2 text-sm font-semibold text-white">
+            <ShieldCheck className="h-4 w-4 text-indigo-400" />
+            <span>Need Help?</span>
+          </div>
+          <p className="mt-2 text-sm text-slate-400">
+            Reach the ScopeLedger OS team anytime at{' '}
+            <span className="font-medium text-slate-200">support@scopeledger.app</span>.
           </p>
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-            {[
-              {
-                icon: <Mail className="text-muted-foreground h-4 w-4" />,
-                label: 'Email Support',
-                value: 'support@scopeledger.app',
-              },
-              {
-                icon: <Phone className="text-muted-foreground h-4 w-4" />,
-                label: 'Phone Support',
-                value: '+1 (646) 755-3259',
-              },
-              {
-                icon: <MapPin className="text-muted-foreground h-4 w-4" />,
-                label: 'Office',
-                value: '888 Broadway, Floor 4, New York, NY 10003, US',
-              },
-            ].map((c) => (
-              <div key={c.label} className="flex items-center gap-3">
-                {c.icon}
-                <div>
-                  <p className="text-foreground text-sm font-medium">{c.label}</p>
-                  <p className="text-muted-foreground text-sm">{c.value}</p>
-                </div>
-              </div>
-            ))}
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Link
+              href="/login"
+              className="rounded-lg border border-white/15 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-white/[0.08]"
+            >
+              Switch Role
+            </Link>
+            <Link
+              href="/dashboard"
+              className="rounded-lg border border-white/15 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-white/[0.08]"
+            >
+              Analytics Dashboard
+            </Link>
           </div>
         </div>
-      </div>
-
-      <div className="pb-8 text-center">
-        <div className="flex flex-col justify-center gap-3 sm:flex-row">
-          <Button
-            onClick={() => router.push('/dashboard')}
-            className="inline-flex items-center gap-2"
-          >
-            Go to Dashboard <ArrowRight className="h-4 w-4" />
-          </Button>
-          <Button
-            onClick={() => router.push('/profile')}
-            variant="outline"
-            className="inline-flex items-center gap-2"
-          >
-            View Profile <ArrowRight className="h-4 w-4" />
-          </Button>
-        </div>
-      </div>
+      </section>
     </div>
   );
 }
