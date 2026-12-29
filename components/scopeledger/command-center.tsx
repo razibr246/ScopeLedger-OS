@@ -1,7 +1,7 @@
 'use client';
 
 import './tokens.css';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowUpRight,
@@ -42,6 +42,28 @@ import {
 } from './motion-primitives';
 import { CommandPalette } from './command-palette';
 import { FeeSavingsChart } from './savings-chart';
+import { NotificationBell, type ActivityNotification } from './notification-bell';
+
+const ESTIMATES_STORAGE_KEY = 'scopeledger.estimates.v1';
+
+const INITIAL_NOTIFICATIONS: ActivityNotification[] = [
+  {
+    id: 'notif-1',
+    title: 'Milestone M2 Ready for Review',
+    detail: 'All required verification checks passed (92.9% weighted score).',
+    time: 'Just now',
+    read: false,
+    tone: 'pass',
+  },
+  {
+    id: 'notif-2',
+    title: 'Local Rail Active ($0 Buyer Fee)',
+    detail: 'PSD Circular 10 non-custodial routing enabled for this workspace.',
+    time: '12m ago',
+    read: false,
+    tone: 'info',
+  },
+];
 
 type ActiveTab = 'overview' | 'verification' | 'estimates' | 'scope-guard' | 'erq';
 
@@ -55,6 +77,30 @@ export function ScopeLedgerCommandCenter() {
   const [milestoneAmountUsd, setMilestoneAmountUsd] = useState('12500');
   const [estimates, setEstimates] = useState<EstimateUI[]>(SEED_ESTIMATES);
   const [agentSteps, setAgentSteps] = useState(SEED_AGENT_STEPS);
+  const [notifications, setNotifications] = useState<ActivityNotification[]>(INITIAL_NOTIFICATIONS);
+
+  // Restore saved estimates after client mount (avoids SSR hydration mismatch)
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(ESTIMATES_STORAGE_KEY);
+      if (!saved) return;
+      const parsed = JSON.parse(saved) as EstimateUI[];
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        queueMicrotask(() => setEstimates(parsed));
+      }
+    } catch {
+      // ignore corrupted local storage
+    }
+  }, []);
+
+  const persistEstimates = (next: EstimateUI[]) => {
+    setEstimates(next);
+    try {
+      window.localStorage.setItem(ESTIMATES_STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // ignore storage quota errors
+    }
+  };
 
   const t = getCopy(locale);
 
@@ -111,14 +157,36 @@ export function ScopeLedgerCommandCenter() {
         },
       ],
     };
-    setEstimates((prev) => [newCo, ...prev]);
+    persistEstimates([newCo, ...estimates]);
+    setNotifications((prev) => [
+      {
+        id: `notif-co-${Date.now()}`,
+        title: `Drafted ${newCo.reference}`,
+        detail: newCo.title,
+        time: 'Just now',
+        read: false,
+        tone: 'accent',
+      },
+      ...prev,
+    ]);
     setActiveTab('estimates');
   };
 
   const handleReplayTrace = () => {
     const nowUtc = new Date().toISOString().slice(11, 19) + ' UTC';
     setAgentSteps((prev) => prev.map((step) => ({ ...step, timestamp: nowUtc })));
-    toast.success('Structured verification trace re-synced (zero chain-of-thought exposed).');
+    setNotifications((prev) => [
+      {
+        id: `notif-sync-${Date.now()}`,
+        title: 'Verification trace refreshed',
+        detail: `Synced at ${nowUtc}`,
+        time: 'Just now',
+        read: false,
+        tone: 'pass',
+      },
+      ...prev,
+    ]);
+    toast.success('Verification trace refreshed.');
   };
 
   const tabs: Array<{ id: ActiveTab; label: string; icon: typeof Layers }> = [
@@ -218,6 +286,15 @@ export function ScopeLedgerCommandCenter() {
                 {locale === 'en' ? 'বাংলা' : 'EN'}
               </span>
             </button>
+
+            {/* Notifications Bell */}
+            <NotificationBell
+              notifications={notifications}
+              onMarkAllRead={() =>
+                setNotifications((prev) => prev.map((item) => ({ ...item, read: true })))
+              }
+              isBangla={isBangla}
+            />
 
             {/* Light / Dark Toggle */}
             <button
@@ -695,7 +772,7 @@ export function ScopeLedgerCommandCenter() {
             accountId={DEFAULT_DEMO_ACCOUNT_ID}
             locale={locale}
             externalEstimates={estimates}
-            onEstimatesChange={setEstimates}
+            onEstimatesChange={persistEstimates}
           />
         )}
 
