@@ -281,28 +281,38 @@ function LoadingOverlay({ isVisible, progress }: LoadingOverlayProps) {
         isVisible ? 'opacity-100' : 'opacity-0'
       }`}
     >
-      {/* Logo */}
-      <div className="relative mb-10 flex items-center justify-center">
-        {/* Glow background */}
+      {/* ScopeLedger OS Aurora Emblem */}
+      <div className="relative mb-10 flex flex-col items-center justify-center gap-4">
         <div
-          className="pointer-events-none absolute h-64 w-64 rounded-full opacity-70"
+          className="pointer-events-none absolute h-64 w-64 rounded-full opacity-80"
           style={{
             background:
-              'radial-gradient(circle, rgba(0,194,168,0.20) 0%, rgba(0,194,168,0.06) 55%, transparent 75%)',
-            filter: 'blur(24px)',
+              'radial-gradient(circle, rgba(99,102,241,0.32) 0%, rgba(236,72,153,0.16) 45%, rgba(56,189,248,0.10) 65%, transparent 80%)',
+            filter: 'blur(28px)',
           }}
         />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/logo.gif"
-          alt="ScopeLedger OS"
-          width={200}
-          height={200}
-          className="relative z-10 object-contain"
+        <div
+          className="relative z-10 flex h-20 w-20 items-center justify-center rounded-3xl text-3xl font-bold tracking-tight text-white shadow-2xl"
           style={{
-            filter: 'drop-shadow(0 18px 50px rgba(0, 0, 0, 0.45))',
+            background: 'linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #0284c7 100%)',
+            boxShadow:
+              '0 20px 50px -10px rgba(99,102,241,0.55), inset 0 1px 0 rgba(255,255,255,0.45)',
           }}
-        />
+          aria-hidden="true"
+        >
+          SL
+        </div>
+        <div className="relative z-10 text-center">
+          <div
+            className="text-2xl font-semibold tracking-tight text-slate-50"
+            style={{ fontFamily: 'var(--font-dm-serif-display), Georgia, serif' }}
+          >
+            ScopeLedger OS
+          </div>
+          <div className="mt-1 font-mono text-[11px] uppercase tracking-[0.2em] text-indigo-300">
+            Initializing Workspace
+          </div>
+        </div>
       </div>
 
       {/* Progress bar container */}

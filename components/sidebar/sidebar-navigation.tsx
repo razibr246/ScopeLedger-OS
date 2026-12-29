@@ -284,11 +284,30 @@ export function SidebarNavigation() {
           href={
             userProfile?.user_roles && userProfile.user_roles.length > 0 ? '/dashboard' : '/welcome'
           }
-          className="relative z-10 flex items-center"
-          style={{ filter: 'drop-shadow(0 10px 30px rgba(0, 0, 0, 0.35))' }}
+          className="relative z-10 flex items-center gap-3 px-2 py-1"
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.gif" alt="ScopeLedger OS" className="h-24 w-auto object-contain" />
+          <div
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm font-bold text-white"
+            style={{
+              background: 'linear-gradient(135deg, #4f46e5 0%, #7c3aed 52%, #0284c7 100%)',
+              boxShadow:
+                '0 10px 24px -6px rgba(99,102,241,0.55), inset 0 1px 0 rgba(255,255,255,0.4)',
+            }}
+            aria-hidden="true"
+          >
+            SL
+          </div>
+          <div className="min-w-0">
+            <div
+              className="truncate text-lg font-semibold leading-tight text-slate-50"
+              style={{ fontFamily: 'var(--font-dm-serif-display), Georgia, serif' }}
+            >
+              ScopeLedger OS
+            </div>
+            <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-indigo-300">
+              AI Agency PSA
+            </div>
+          </div>
         </Link>
       </div>
 

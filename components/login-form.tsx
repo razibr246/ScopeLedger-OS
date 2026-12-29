@@ -93,10 +93,25 @@ export function LoginForm({ className, mode = 'login', ...props }: LoginFormProp
   return (
     <div className={cn('flex flex-col gap-0', className)} {...props}>
       {/* Logo / Brand */}
-      <div className="mb-1 text-center">
-        <div className="mb-2 inline-flex items-center gap-2.5">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.gif" alt="ScopeLedger OS" className="h-36 w-auto object-contain" />
+      <div className="mb-4 text-center">
+        <div className="mb-3 inline-flex flex-col items-center gap-2.5">
+          <div
+            className="flex h-14 w-14 items-center justify-center rounded-2xl text-xl font-bold text-white"
+            style={{
+              background: 'linear-gradient(135deg, #4f46e5 0%, #7c3aed 52%, #0284c7 100%)',
+              boxShadow:
+                '0 14px 32px -8px rgba(99,102,241,0.58), inset 0 1px 0 rgba(255,255,255,0.42)',
+            }}
+            aria-hidden="true"
+          >
+            SL
+          </div>
+          <span
+            className="text-2xl font-semibold tracking-tight text-slate-50"
+            style={{ fontFamily: 'var(--font-dm-serif-display), Georgia, serif' }}
+          >
+            ScopeLedger OS
+          </span>
         </div>
         <h1 className="text-foreground text-2xl font-bold">
           {isSignUp ? 'Create your account' : 'Welcome back'}
