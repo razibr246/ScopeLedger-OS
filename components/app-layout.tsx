@@ -20,6 +20,8 @@ const noSidebarPages = [
   '/update-password',
   '/onboarding',
   '/invite',
+  '/scopeledger',
+  '/approve',
 ];
 
 export function AppLayout({ children }: AppLayoutProps) {

@@ -31,6 +31,7 @@ const publicRoutes = [
   // All /api/* routes still strictly enforce requireAuthentication(request) + RBAC + account scoping,
   // and proxy.ts is never used for authorization.
   '/scopeledger',
+  '/approve',
 ];
 
 /**
