@@ -1,9 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { useSearchParams } from 'next/navigation';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+import { useRouter, useSearchParams } from 'next/navigation';
+import Link from 'next/link';
 import { getCurrentSession, signInWithEmail } from '@/lib/auth';
 import {
   User,
@@ -15,6 +14,9 @@ import {
   Loader2,
   Shield,
   UserCheck,
+  ArrowLeft,
+  ArrowRight,
+  Crown,
 } from 'lucide-react';
 
 type RoleLoginOption = {
@@ -24,6 +26,7 @@ type RoleLoginOption = {
   email: string;
   color: string;
   redirectTo?: string;
+  featured?: boolean;
   icon: React.ComponentType<{ className?: string }>;
 };
 
@@ -47,75 +50,76 @@ const ROLE_OPTIONS: RoleLoginOption[] = [
   {
     id: 'exec',
     label: 'Executive Director',
-    description: 'Full analytics and org visibility',
+    description: 'Analytics and organization oversight',
     email: 'exec@test.local',
-    color: 'bg-purple-500',
+    color: 'from-violet-500 to-indigo-500',
     icon: Building2,
   },
   {
     id: 'am',
     label: 'Account Manager',
-    description: 'Account management views',
+    description: 'Accounts, estimates, and client relations',
     email: 'manager@test.local',
-    color: 'bg-blue-500',
+    color: 'from-sky-500 to-blue-600',
     icon: Briefcase,
   },
   {
     id: 'pm',
     label: 'Project Manager',
-    description: 'Projects, tasks, and capacity planning',
+    description: 'Milestones, tasks, and delivery planning',
     email: 'pm@test.local',
-    color: 'bg-green-500',
+    color: 'from-emerald-500 to-teal-600',
     icon: Users,
   },
   {
     id: 'admin',
     label: 'Admin',
-    description: 'Workflows, roles, and newsletters',
+    description: 'Workflows, permissions, and roles',
     email: 'admin@test.local',
-    color: 'bg-red-500',
+    color: 'from-rose-500 to-red-600',
     icon: Shield,
   },
   {
     id: 'designer',
     label: 'Senior Designer',
-    description: 'Tasks and time tracking',
+    description: 'Deliverables and time tracking',
     email: 'designer@test.local',
-    color: 'bg-pink-500',
+    color: 'from-pink-500 to-fuchsia-600',
     icon: Palette,
   },
   {
     id: 'developer',
     label: 'Senior Developer',
-    description: 'Tasks and time tracking',
+    description: 'Engineering tasks and time tracking',
     email: 'dev@test.local',
-    color: 'bg-orange-500',
+    color: 'from-amber-500 to-orange-600',
     icon: Code,
   },
   {
     id: 'contributor',
     label: 'Contributor',
-    description: 'Limited view (contributor access)',
+    description: 'Scoped project contributor view',
     email: 'contributor@test.local',
-    color: 'bg-teal-500',
+    color: 'from-teal-500 to-cyan-600',
     icon: UserCheck,
   },
   {
     id: 'client',
     label: 'Client',
-    description: 'Client portal only (demo client account)',
+    description: 'External client approval view',
     email: 'client@test.local',
-    color: 'bg-gray-500',
+    color: 'from-slate-500 to-slate-600',
     icon: User,
-    redirectTo: '/client-portal',
+    redirectTo: '/scopeledger',
   },
   {
     id: 'superadmin',
     label: 'SuperAdmin',
-    description: 'Full system access',
+    description: 'Full platform, billing, escrow, and security access',
     email: 'superadmin@test.local',
-    color: 'bg-zinc-700',
-    icon: Shield,
+    color: 'from-indigo-500 via-violet-500 to-sky-500',
+    icon: Crown,
+    featured: true,
   },
 ];
 
@@ -123,6 +127,7 @@ export function RoleSelectLogin() {
   const [isLoading, setIsLoading] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  const router = useRouter();
   const searchParams = useSearchParams();
 
   const rawRedirect = searchParams.get('redirectTo') ?? '/welcome';
@@ -137,28 +142,26 @@ export function RoleSelectLogin() {
     try {
       const { user } = await signInWithEmail(opt.email, ROLE_PASSWORD);
       if (user) {
-        // Avoid a race where the next page loads before Supabase session is persisted.
-        setMessage(`Signed in as ${opt.label}. Preparing session...`);
+        setMessage(`Signed in as ${opt.label}. Opening workspace…`);
         await waitForSessionReady();
-        setMessage(`Signed in as ${opt.label}. Redirecting...`);
         const target = opt.redirectTo ?? safeRedirect;
-        window.location.href = target;
+        router.push(target);
+        router.refresh();
       }
     } catch (err: unknown) {
-      const rawMessage = err instanceof Error ? err.message : 'Login failed';
+      const rawMessage = err instanceof Error ? err.message : 'Sign-in failed';
       let errorMessage = rawMessage;
 
       if (rawMessage.includes('Supabase not configured')) {
-        errorMessage = 'Database not connected. Check your Supabase credentials in .env.local.';
+        errorMessage = 'Authentication service is not configured yet.';
       } else if (rawMessage.includes('Invalid login credentials')) {
-        errorMessage =
-          'Seeded users not found. Run `npx tsx scripts/create-seed-users.ts` (or seed in Supabase) and try again.';
+        errorMessage = 'This account is not available. Please try another role.';
       } else if (
         rawMessage.includes('fetch') ||
         rawMessage.includes('network') ||
         rawMessage.includes('Failed to fetch')
       ) {
-        errorMessage = 'Cannot reach the database. Check your Supabase URL and keys in .env.local.';
+        errorMessage = 'Unable to reach the authentication service. Please try again.';
       }
 
       setError(errorMessage);
@@ -167,56 +170,106 @@ export function RoleSelectLogin() {
   };
 
   return (
-    <Card className="mx-auto w-full max-w-2xl">
-      <CardHeader className="text-center">
-        <CardTitle className="text-2xl">Choose a role to continue</CardTitle>
-        <CardDescription className="text-base">
-          This replaces email sign-in/sign-up for this demo. Your selection signs you in as a
-          corresponding seeded user.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
+    <div className="mx-auto w-full max-w-2xl">
+      {/* Top Return Navigation */}
+      <div className="mb-5 flex items-center justify-between gap-3">
+        <Link
+          href="/scopeledger"
+          className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 text-xs font-medium text-slate-200 transition hover:border-indigo-400/40 hover:bg-white/[0.08] hover:text-white"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          Back to Public Page
+        </Link>
+        <Link
+          href="/scopeledger"
+          className="inline-flex items-center gap-2 text-xs font-medium text-slate-400 transition hover:text-indigo-300"
+        >
+          <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 via-violet-500 to-sky-400 text-[10px] font-bold text-white">
+            SL
+          </span>
+          <span>ScopeLedger OS</span>
+        </Link>
+      </div>
+
+      {/* Brand Header */}
+      <div className="mb-6 flex flex-col items-center text-center">
+        <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 via-violet-500 to-sky-400 text-base font-bold tracking-tight text-white shadow-lg shadow-indigo-500/30">
+          SL
+        </div>
+        <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+          Sign in to ScopeLedger OS
+        </h1>
+        <p className="mt-1.5 max-w-md text-sm text-slate-400">
+          Select a workspace role below to launch directly into the platform.
+        </p>
+      </div>
+
+      {/* Glassmorphic Role Card */}
+      <div className="rounded-3xl border border-white/10 bg-[#0f0e1c]/90 p-5 shadow-2xl shadow-black/50 backdrop-blur-xl sm:p-7">
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {ROLE_OPTIONS.map((opt) => {
-            const Icon = opt.icon || User;
+            const Icon = opt.icon;
             const isCurrentLoading = isLoading === opt.email;
 
             return (
-              <Button
+              <button
                 key={opt.id}
-                variant="outline"
-                className={`hover:border-primary flex h-auto flex-col items-start p-4 text-left transition-all ${
-                  isCurrentLoading ? 'opacity-70' : ''
-                }`}
+                type="button"
                 onClick={() => handleRoleLogin(opt)}
                 disabled={isLoading !== null}
+                className={`group flex w-full items-center gap-3.5 rounded-2xl border p-4 text-left transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 disabled:cursor-not-allowed disabled:opacity-60 ${
+                  opt.featured
+                    ? 'md:col-span-2 border-indigo-400/35 bg-gradient-to-r from-indigo-500/15 via-violet-500/10 to-sky-500/10 hover:border-indigo-400/60 hover:from-indigo-500/25 hover:to-sky-500/20'
+                    : 'border-white/[0.08] bg-white/[0.025] hover:border-indigo-400/40 hover:bg-white/[0.055]'
+                } ${isCurrentLoading ? 'border-indigo-400/60 bg-indigo-500/10' : ''}`}
               >
-                <div className="flex w-full items-center gap-3">
-                  <div className={`rounded-lg p-2 ${opt.color} text-white`}>
-                    <Icon className="h-5 w-5" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="text-sm font-semibold">{opt.label}</div>
-                    <div className="text-muted-foreground text-xs">{opt.description}</div>
-                  </div>
-                  {isCurrentLoading && <Loader2 className="h-4 w-4 animate-spin" />}
+                <div
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${opt.color} text-white shadow-md`}
+                >
+                  <Icon className="h-5 w-5" />
                 </div>
-              </Button>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <span className="truncate text-sm font-semibold text-white">{opt.label}</span>
+                    {opt.featured && (
+                      <span className="rounded-full border border-indigo-300/30 bg-indigo-400/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-indigo-200">
+                        Recommended
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-0.5 truncate text-xs text-slate-400">{opt.description}</p>
+                </div>
+                {isCurrentLoading ? (
+                  <Loader2 className="h-4 w-4 shrink-0 animate-spin text-indigo-300" />
+                ) : (
+                  <ArrowRight className="h-4 w-4 shrink-0 text-slate-500 transition-transform group-hover:translate-x-0.5 group-hover:text-indigo-300" />
+                )}
+              </button>
             );
           })}
         </div>
 
         {error && (
-          <div className="rounded-lg border border-red-500/20 bg-red-500/10 p-3 text-center text-sm text-red-400">
+          <div className="mt-4 rounded-xl border border-rose-400/25 bg-rose-500/10 p-3 text-center text-sm text-rose-200">
             {error}
           </div>
         )}
         {message && (
-          <div className="text-primary bg-primary/10 border-primary/20 rounded-lg border p-3 text-center text-sm">
+          <div className="mt-4 rounded-xl border border-indigo-400/25 bg-indigo-500/10 p-3 text-center text-sm text-indigo-200">
             {message}
           </div>
         )}
-      </CardContent>
-    </Card>
+
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] pt-4 text-xs text-slate-400">
+          <span>Prefer to explore without signing in?</span>
+          <Link
+            href="/scopeledger"
+            className="inline-flex items-center gap-1.5 font-medium text-indigo-300 transition hover:text-indigo-200"
+          >
+            Open Command Center <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+      </div>
+    </div>
   );
 }

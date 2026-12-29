@@ -66,8 +66,14 @@ export default function Page() {
   }
 
   return (
-    <div className="grid-bg flex min-h-svh w-full items-center justify-center bg-[#080711] p-6 md:p-10">
-      <div className="w-full max-w-2xl">
+    <div
+      className="relative flex min-h-svh w-full items-center justify-center overflow-hidden bg-[#080711] p-6 md:p-10"
+      style={{
+        backgroundImage:
+          'radial-gradient(60% 45% at 15% 15%, rgba(99, 102, 241, 0.16), transparent 65%), radial-gradient(50% 45% at 85% 20%, rgba(168, 85, 247, 0.12), transparent 60%), radial-gradient(55% 45% at 50% 95%, rgba(56, 189, 248, 0.08), transparent 65%)',
+      }}
+    >
+      <div className="mx-auto w-full max-w-2xl">
         {/* Show setup instructions when database is not configured */}
         {!supabaseReady && (
           <div className="mb-6 rounded-lg border border-yellow-500/20 bg-yellow-500/5 p-4">
