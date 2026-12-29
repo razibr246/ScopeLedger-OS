@@ -4,7 +4,6 @@ import './tokens.css';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
-  AlertTriangle,
   ArrowUpRight,
   Command,
   FileSpreadsheet,
@@ -16,7 +15,6 @@ import {
   ShieldCheck,
   Sparkles,
   Sun,
-  Waves,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
@@ -40,7 +38,6 @@ import { ErqProofPackCard } from './erq-proof-pack-card';
 import {
   GhostSectionHeader,
   LiveDhakaClock,
-  ProvenancePill,
   SpotlightCard,
 } from './motion-primitives';
 import { CommandPalette } from './command-palette';
@@ -133,10 +130,6 @@ export function ScopeLedgerCommandCenter() {
   ];
 
   const isBangla = locale === 'bn';
-  const isSupabaseConfigured = Boolean(
-    process.env.NEXT_PUBLIC_SUPABASE_URL &&
-      !process.env.NEXT_PUBLIC_SUPABASE_URL.includes('your-project-ref')
-  );
 
   return (
     <div
@@ -145,40 +138,6 @@ export function ScopeLedgerCommandCenter() {
       data-sl-motion={reducedMotion ? 'reduced' : 'full'}
       lang={locale}
     >
-      {/* Top Live Telemetry Strip */}
-      <div
-        className="sl-no-print border-b px-4 py-2 text-xs"
-        style={{
-          background:
-            theme === 'dark'
-              ? 'linear-gradient(90deg, #0d091f 0%, #161032 50%, #091b2d 100%)'
-              : 'linear-gradient(90deg, #1e1b4b 0%, #3b0764 55%, #0c4a6e 100%)',
-          borderColor: 'rgba(165, 180, 252, 0.22)',
-          color: '#f1f5f9',
-        }}
-      >
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="sl-live-dot" aria-hidden="true" />
-            <span className="sl-mono font-semibold uppercase tracking-widest text-sky-300">
-              LIVE
-            </span>
-            <span className="text-indigo-100">
-              {isBangla
-                ? 'PSD সার্কুলার ১০ ($০ ক্রেতা ফি) · ৫০% USD ERQ · Force-RLS'
-                : 'PSD Circular 10 ($0 buyer fee) · 50% USD ERQ · PG18 Force-RLS'}
-            </span>
-          </div>
-          <div className="sl-mono hidden items-center gap-3 text-xs tracking-wider text-indigo-200 sm:flex">
-            <span>TS: 41/41 PASS</span>
-            <span className="opacity-40">·</span>
-            <span>PY: 20/20 PASS</span>
-            <span className="opacity-40">·</span>
-            <span>WCAG 2.2 AA</span>
-          </div>
-        </div>
-      </div>
-
       {/* Frosted Floating Glass Navbar */}
       <header
         className="sl-no-print sticky top-0 z-30 border-b backdrop-blur-xl"
@@ -212,32 +171,9 @@ export function ScopeLedgerCommandCenter() {
                 >
                   {t.brandTitle}
                 </span>
-                <span
-                  className={`${
-                    isSupabaseConfigured ? 'sl-pill-pass' : 'sl-pill-sandbox'
-                  } inline-flex items-center gap-1.5 rounded-full px-3 py-0.5 text-[11px] font-bold tracking-wider`}
-                  title={
-                    isSupabaseConfigured
-                      ? 'Supabase project connected; sample fixtures shown in preview tabs'
-                      : t.sandboxDesc
-                  }
-                >
-                  {isSupabaseConfigured ? (
-                    <span className="sl-live-dot" aria-hidden="true" />
-                  ) : (
-                    <AlertTriangle className="h-3 w-3 shrink-0" aria-hidden="true" />
-                  )}
-                  <span>
-                    {isSupabaseConfigured
-                      ? isBangla
-                        ? 'সুপাবেজ কানেক্টেড'
-                        : 'SUPABASE CONNECTED'
-                      : t.sandboxBadge}
-                  </span>
-                </span>
               </div>
               <p className="hidden truncate text-[11px] sm:block" style={{ color: 'var(--sl-text-muted)' }}>
-                {t.brandSubtitle}
+                {isBangla ? 'এজেন্সি অপারেশন ও এসক্রো প্ল্যাটফর্ম' : 'Agency Operations & Escrow'}
               </p>
             </div>
           </div>
@@ -262,32 +198,6 @@ export function ScopeLedgerCommandCenter() {
                 style={{ borderColor: 'var(--sl-border)', color: 'var(--sl-text-muted)' }}
               >
                 ⌘K
-              </span>
-            </button>
-
-            {/* Motion toggle */}
-            <button
-              type="button"
-              onClick={() => setReducedMotion((prev) => !prev)}
-              aria-pressed={reducedMotion}
-              aria-label={reducedMotion ? 'Enable animations' : 'Reduce motion'}
-              title={reducedMotion ? 'Animations paused' : 'Reduce motion'}
-              className="sl-focus hidden items-center gap-1 rounded-full border px-2.5 py-1.5 text-[11px] font-semibold transition-opacity hover:opacity-85 sm:inline-flex"
-              style={{
-                backgroundColor: reducedMotion ? 'var(--sl-accent-soft)' : 'var(--sl-surface)',
-                borderColor: reducedMotion ? 'var(--sl-accent-border)' : 'var(--sl-border-strong)',
-                color: reducedMotion ? 'var(--sl-accent)' : 'var(--sl-text-secondary)',
-              }}
-            >
-              <Waves className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className={isBangla ? 'sl-bangla' : ''}>
-                {reducedMotion
-                  ? isBangla
-                    ? 'শান্ত'
-                    : 'Calm'
-                  : isBangla
-                    ? 'মোশন'
-                    : 'Motion'}
               </span>
             </button>
 
@@ -401,16 +311,8 @@ export function ScopeLedgerCommandCenter() {
               <div className="flex flex-wrap items-center gap-2.5">
                 <span className="sl-eyebrow sl-bob">
                   <span className="sl-live-dot" aria-hidden="true" />
-                  <span>{isBangla ? 'এআই-নেটিভ এজেন্সি পিএসএ' : 'AI-Native Agency PSA'}</span>
+                  <span>{isBangla ? 'এজেন্সি অপারেশন ও এসক্রো' : 'Agency Operations & Escrow'}</span>
                 </span>
-                <ProvenancePill
-                  label={isBangla ? 'স্যান্ডবক্স ডেটা' : 'Sandbox Data'}
-                  tone="sandbox"
-                />
-                <ProvenancePill
-                  label={isBangla ? 'নিয়ম-ভিত্তিক গেট' : 'Rule-based Gate'}
-                  tone="pass"
-                />
               </div>
 
               <h1
@@ -434,8 +336,8 @@ export function ScopeLedgerCommandCenter() {
                 style={{ color: 'var(--sl-text-secondary)' }}
               >
                 {isBangla
-                  ? 'স্বাক্ষরিত SOW ক্লজ দিয়ে রিয়েল-টাইমে স্কোপ-ক্রিপ থামান, নির্ধারক MUST গেট ও Strategic-Friction অনুমোদন দিয়ে মাইলস্টোন যাচাই করুন এবং Stripe Connect বা PSD সার্কুলার ১০ কমপ্লায়েন্ট রেইলে পেমেন্ট সেটেল করুন।'
-                  : 'Intercept scope creep against your signed SOW in real time, verify deliverables through a fail-closed MUST-criteria gate with Strategic-Friction sign-off, and settle across non-custodial global or Bangladesh Bank-compliant rails.'}
+                  ? 'স্বাক্ষরিত চুক্তির বিপরীতে স্কোপ-ক্রিপ থামান, মাইলস্টোন যাচাই করুন এবং গ্লোবাল বা লোকাল রেইলে নিরাপদে পেমেন্ট সেটেল করুন।'
+                  : 'Protect project scope against signed contracts, verify milestones before release, and settle payouts across global or local rails.'}
               </p>
 
               {/* Gloss CTA + Quick-Jump Pill Dock */}
@@ -446,7 +348,7 @@ export function ScopeLedgerCommandCenter() {
                   className="sl-focus sl-btn-gloss px-6 py-3 text-base"
                 >
                   <Scale className="h-4 w-4" aria-hidden="true" />
-                  <span>{isBangla ? 'যাচাই ও HITL খুলুন' : 'Inspect Evidence Gate'}</span>
+                  <span>{isBangla ? 'যাচাই ও অনুমোদন' : 'Review Deliverables'}</span>
                 </button>
 
                 <button
@@ -460,7 +362,7 @@ export function ScopeLedgerCommandCenter() {
                   }}
                 >
                   <Sparkles className="h-4 w-4" style={{ color: 'var(--sl-accent)' }} aria-hidden="true" />
-                  <span>{isBangla ? 'স্কোপ গার্ড টেস্ট' : 'Run Scope Guard'}</span>
+                  <span>{isBangla ? 'স্কোপ গার্ড' : 'Scope Guard'}</span>
                 </button>
 
                 <span className="sl-mono ml-auto hidden text-sm md:inline-block" style={{ color: 'var(--sl-text-muted)' }}>
@@ -468,94 +370,76 @@ export function ScopeLedgerCommandCenter() {
                 </span>
               </div>
             </div>
-
-            {activeTab === 'overview' && (
-              <div className="mt-6">
-                <FeeSavingsChart locale={locale} theme={theme} />
-              </div>
-            )}
           </section>
         )}
 
-        {/* Spotlight KPI Bento Strip (compact/hidden inside focused workbenches to avoid scroll jump) */}
+        {/* Spotlight KPI Bento Strip */}
         {activeTab === 'overview' && (
         <section
-          aria-label="Live telemetry"
+          aria-label="Key metrics"
           className="sl-reveal sl-reveal-delay-1 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
         >
           <SpotlightCard className="sl-bento-card p-5">
-            <div className="flex items-center justify-between gap-2">
-              <div
-                className="sl-mono text-[10px] font-semibold uppercase tracking-widest"
-                style={{ color: 'var(--sl-text-muted)' }}
-              >
-                {t.telemetryEscrowHeld}
-              </div>
-              <ProvenancePill label="Sandbox" tone="sandbox" />
+            <div
+              className="sl-mono text-[11px] font-semibold uppercase tracking-wider"
+              style={{ color: 'var(--sl-text-muted)' }}
+            >
+              {t.telemetryEscrowHeld}
             </div>
             <div className="sl-mono mt-2.5 text-3xl font-bold tracking-tight" style={{ color: 'var(--sl-text)' }}>
               {formatMinorUnits(milestoneMinor, 'USD')}
             </div>
             <div className="mt-1.5 text-xs" style={{ color: 'var(--sl-text-muted)' }}>
-              Milestone M2 · HELD
+              {isBangla ? 'মাইলস্টোন M2 · এসক্রোতে সংরক্ষিত' : 'Milestone M2 · Held in escrow'}
             </div>
           </SpotlightCard>
 
           <SpotlightCard className="sl-bento-card p-5">
-            <div className="flex items-center justify-between gap-2">
-              <div
-                className="sl-mono text-[10px] font-semibold uppercase tracking-widest"
-                style={{ color: 'var(--sl-text-muted)' }}
-              >
-                {t.telemetryGrossMargin}
-              </div>
-              <ProvenancePill label="Model" tone="info" />
+            <div
+              className="sl-mono text-[11px] font-semibold uppercase tracking-wider"
+              style={{ color: 'var(--sl-text-muted)' }}
+            >
+              {t.telemetryGrossMargin}
             </div>
             <div className="sl-mono mt-2.5 text-3xl font-bold tracking-tight" style={{ color: 'var(--sl-pass-fg)' }}>
               {grossMarginPct}%
             </div>
             <div className="mt-1.5 text-xs" style={{ color: 'var(--sl-text-muted)' }}>
-              Net after{' '}
-              {selectedRail === 'BD_PSO_TCSA'
-                ? '$0'
-                : formatMinorUnits(activeFee.orchestrationFeeMinor, 'USD')}{' '}
-              fee
+              {isBangla ? 'ফি বাদে নিট মার্জিন' : 'Net after '}
+              {!isBangla &&
+                (selectedRail === 'BD_PSO_TCSA'
+                  ? '$0 fee'
+                  : `${formatMinorUnits(activeFee.orchestrationFeeMinor, 'USD')} fee`)}
             </div>
           </SpotlightCard>
 
           <SpotlightCard className="sl-bento-card p-5">
-            <div className="flex items-center justify-between gap-2">
-              <div
-                className="sl-mono text-[10px] font-semibold uppercase tracking-widest"
-                style={{ color: 'var(--sl-text-muted)' }}
-              >
-                {t.telemetryPolicyGate}
-              </div>
-              <ProvenancePill label="Rule-based" tone="pass" />
+            <div
+              className="sl-mono text-[11px] font-semibold uppercase tracking-wider"
+              style={{ color: 'var(--sl-text-muted)' }}
+            >
+              {t.telemetryPolicyGate}
             </div>
             <div className="sl-mono mt-2.5 text-3xl font-bold tracking-tight" style={{ color: 'var(--sl-accent)' }}>
               92.9%
             </div>
             <div className="mt-1.5 text-xs" style={{ color: 'var(--sl-text-muted)' }}>
-              MUST=3/3 PASS · Gate ≥ 80%
+              {isBangla ? 'সকল আবশ্যিক শর্ত পূরণ' : 'All required checks passed'}
             </div>
           </SpotlightCard>
 
           <SpotlightCard className="sl-bento-card p-5">
-            <div className="flex items-center justify-between gap-2">
-              <div
-                className="sl-mono text-[10px] font-semibold uppercase tracking-widest"
-                style={{ color: 'var(--sl-text-muted)' }}
-              >
-                {t.telemetryBuyerFee}
-              </div>
-              <ProvenancePill label="PSD-10" tone="pass" />
+            <div
+              className="sl-mono text-[11px] font-semibold uppercase tracking-wider"
+              style={{ color: 'var(--sl-text-muted)' }}
+            >
+              {t.telemetryBuyerFee}
             </div>
             <div className="sl-mono mt-2.5 text-3xl font-bold tracking-tight" style={{ color: 'var(--sl-pass-fg)' }}>
               $0.00
             </div>
             <div className="mt-1.5 text-xs" style={{ color: 'var(--sl-text-muted)' }}>
-              Hard-locked by DB CHECK
+              {isBangla ? 'লোকাল ক্রেতা ট্রানজ্যাকশন ফি' : 'Local buyer transaction fee'}
             </div>
           </SpotlightCard>
         </section>
@@ -706,46 +590,38 @@ export function ScopeLedgerCommandCenter() {
                 {
                   id: 'verification' as ActiveTab,
                   icon: Scale,
-                  badge: isBangla ? 'নিয়ম-ভিত্তিক গেট' : 'Fail-Closed Gate',
-                  tone: 'pass' as const,
-                  title: isBangla ? 'প্রমাণ যাচাই ও অনুমোদন' : 'Evidence & HITL Approval',
+                  title: isBangla ? 'প্রমাণ যাচাই ও অনুমোদন' : 'Verification & Approval',
                   desc: isBangla
-                    ? 'MUST মানদণ্ড যাচাই, বাধ্যতামূলক discrepancy acknowledgement এবং লাইভ এজেন্ট ট্রেস।'
-                    : 'Inspect verbatim SOW & deliverable diffs, test fail-closed MUST criteria, and review the live agent rail.',
-                  metric: '92.9% · 3/3 MUST',
+                    ? 'ডেলিভারেবল চেক করুন, শর্তাবলি মেলান এবং মাইলস্টোন রিলিজ অনুমোদন দিন।'
+                    : 'Review deliverables against contract criteria and sign off on milestone releases.',
+                  metric: '92.9% Score',
                 },
                 {
                   id: 'estimates' as ActiveTab,
                   icon: FileSpreadsheet,
-                  badge: isBangla ? 'কোনো ডিলিট নেই' : 'Minor Units',
-                  tone: 'info' as const,
                   title: isBangla ? 'এস্টিমেট ও লাইন আইটেম' : 'Estimates & Line Items',
                   desc: isBangla
-                    ? 'draft → sent → accepted | rejected লাইফসাইকেল এবং পূর্ণাঙ্গ ইন্টিজার হিসাব।'
-                    : 'Manage account-bound drafts, integer minor-unit line items, idempotency keys, and lifecycle transitions.',
-                  metric: `${estimates.length} Records · ${formatMinorUnits(totalAcceptedMinor, 'USD')}`,
+                    ? 'ক্লায়েন্ট এস্টিমেট, লাইন আইটেম এবং অনুমোদনের স্ট্যাটাস পরিচালনা করুন।'
+                    : 'Create, send, and manage account-scoped estimates with clean line-item totals.',
+                  metric: `${estimates.length} Estimates · ${formatMinorUnits(totalAcceptedMinor, 'USD')}`,
                 },
                 {
                   id: 'scope-guard' as ActiveTab,
                   icon: Sparkles,
-                  badge: isBangla ? 'SOW-RAG গার্ড' : 'Clause Cited',
-                  tone: 'partial' as const,
-                  title: isBangla ? 'স্কোপ গার্ড ও চেঞ্জ অর্ডার' : 'Scope Guard (SOW-RAG)',
+                  title: isBangla ? 'স্কোপ গার্ড ও চেঞ্জ অর্ডার' : 'Scope Guard',
                   desc: isBangla
-                    ? 'ক্লায়েন্টের অতিরিক্ত অনুরোধ সনাক্ত করে ১-ক্লিকে Change Order ড্রাফট তৈরি করুন।'
-                    : 'Catch out-of-scope client requests with verbatim SOW citations and draft priced Change Orders in one click.',
-                  metric: 'Untrusted Input Delimited',
+                    ? 'ক্লায়েন্টের অতিরিক্ত অনুরোধ সনাক্ত করে ১-ক্লিকে চেঞ্জ অর্ডার তৈরি করুন।'
+                    : 'Check incoming client requests against signed scope and draft Change Orders instantly.',
+                  metric: isBangla ? 'চুক্তি-ভিত্তিক যাচাই' : 'Contract-backed checks',
                 },
                 {
                   id: 'erq' as ActiveTab,
                   icon: ShieldCheck,
-                  badge: isBangla ? '৫০% USD ERQ' : 'FEPD-1 Compliant',
-                  tone: 'pass' as const,
-                  title: isBangla ? 'বাংলাদেশ ব্যাংক ERQ প্রুফ-প্যাক' : '50% ERQ Proof-Pack Compiler',
+                  title: isBangla ? 'বাংলাদেশ ব্যাংক ERQ রিপোর্ট' : 'ERQ Compliance Pack',
                   desc: isBangla
-                    ? '৫০% USD রিটেনশন ও ৫০% BDT কনভার্শন হিসাব এবং SHA-256 হ্যাশ ম্যানিফেস্ট।'
-                    : 'Calculate exact 50% USD ERQ / 50% BDT splits with deterministic SHA-256 manifests and JSON/Print export.',
-                  metric: '50% USD · SHA-256',
+                    ? '৫০% USD ও ৫০% BDT বণ্টনের হিসাব এবং এক্সপোর্ট-রেডি কমপ্লায়েন্স রিপোর্ট।'
+                    : 'Generate 50% USD / 50% BDT retention splits with exportable compliance records.',
+                  metric: '50% USD Retention',
                 },
               ].map((card) => {
                 const Icon = card.icon;
@@ -757,18 +633,15 @@ export function ScopeLedgerCommandCenter() {
                       className="sl-focus flex h-full w-full flex-col justify-between p-6 text-left sm:p-7"
                     >
                       <div>
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div
-                            className="flex h-11 w-11 items-center justify-center rounded-2xl border"
-                            style={{
-                              backgroundColor: 'var(--sl-accent-soft)',
-                              borderColor: 'var(--sl-accent-border)',
-                              color: 'var(--sl-accent)',
-                            }}
-                          >
-                            <Icon className="h-5 w-5" aria-hidden="true" />
-                          </div>
-                          <ProvenancePill label={card.badge} tone={card.tone} />
+                        <div
+                          className="flex h-11 w-11 items-center justify-center rounded-2xl border"
+                          style={{
+                            backgroundColor: 'var(--sl-accent-soft)',
+                            borderColor: 'var(--sl-accent-border)',
+                            color: 'var(--sl-accent)',
+                          }}
+                        >
+                          <Icon className="h-5 w-5" aria-hidden="true" />
                         </div>
                         <h3
                           className={`mt-4 text-xl font-semibold ${isBangla ? 'sl-bangla' : ''}`}
@@ -803,12 +676,6 @@ export function ScopeLedgerCommandCenter() {
                 );
               })}
             </div>
-
-            {activeTab === 'overview' && (
-              <div className="mt-6">
-                <FeeSavingsChart locale={locale} theme={theme} />
-              </div>
-            )}
           </section>
         )}
 
@@ -846,38 +713,23 @@ export function ScopeLedgerCommandCenter() {
 
       </main>
 
-      {/* Atmospheric Dark Editorial Footer (razib-miah + agroscongress pattern) */}
-      <footer className="sl-footer-dark sl-no-print mt-14 px-4 py-10 sm:px-6">
-        <div className="mx-auto flex max-w-7xl flex-col justify-between gap-6 md:flex-row md:items-end">
+      {/* Executive Footer */}
+      <footer className="sl-footer-dark sl-no-print mt-14 px-4 py-8 sm:px-6">
+        <div className="mx-auto flex max-w-7xl flex-col justify-between gap-4 md:flex-row md:items-center">
           <div>
-            <p className="sl-mono text-xs uppercase tracking-[0.2em] text-indigo-300">
-              ScopeLedger OS · Production Blueprint
+            <p className="sl-display text-xl text-indigo-50 sm:text-2xl">
+              ScopeLedger OS
             </p>
-            <h2 className="sl-display mt-2 text-3xl text-indigo-50 sm:text-4xl">
-              Zero leaked rows. <em className="sl-italic-grad">Zero silent drift.</em>
-            </h2>
-            <p className="mt-2.5 max-w-xl text-sm text-indigo-200/80">
-              Built with PostgreSQL 18 Force-RLS, integer minor-unit ledgers, HMAC-verified
-              non-custodial dual-rail webhooks, and deterministic fail-closed policy gating.
+            <p className="mt-1 text-sm text-indigo-200/70">
+              {isBangla
+                ? 'প্রজেক্ট ডেলিভারি, এস্টিমেট ও এসক্রো প্ল্যাটফর্ম।'
+                : 'Deliver with proof. Settle with certainty.'}
             </p>
           </div>
 
-          <div className="flex flex-col items-start gap-3 md:items-end">
+          <div className="flex flex-col items-start gap-2 md:items-end">
             <LiveDhakaClock />
-            <div className="sl-mono flex flex-wrap gap-2 text-xs text-indigo-200/80">
-              <span className="rounded-full border border-indigo-400/30 px-3 py-0.5">
-                PG18 Force-RLS
-              </span>
-              <span className="rounded-full border border-indigo-400/30 px-3 py-0.5">
-                PSD Circular 10
-              </span>
-              <span className="rounded-full border border-indigo-400/30 px-3 py-0.5">
-                FEPD-1 50% ERQ
-              </span>
-              <span className="rounded-full border border-indigo-400/30 px-3 py-0.5">
-                WCAG 2.2 AA
-              </span>
-            </div>
+            <p className="text-xs text-indigo-200/50">© 2026 ScopeLedger OS</p>
           </div>
         </div>
       </footer>
